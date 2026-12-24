@@ -1011,3 +1011,34 @@
     flex-direction: column;
   }
 }
+.delete-confirm-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 28px;
+}
+
+.delete-confirm-actions button {
+  padding: 11px 22px;
+  border-radius: 10px;
+  border: none;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.delete-confirm-actions button:first-child {
+  background: #f0edf5;
+  color: #29213c;
+}
+
+.delete-confirm-actions button:last-child {
+  background: #dc5555;
+  color: white;
+}
+
+.delete-confirm-actions button:hover {
+  transform: translateY(-2px);
+  opacity: 0.9;
+}

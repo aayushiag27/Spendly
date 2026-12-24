@@ -78,6 +78,7 @@ function App() {
 
   const [showModal, setShowModal] = useState(false);
   const [editingTransactionId, setEditingTransactionId] = useState(null);
+  const [deleteConfirmId, setDeleteConfirmId] = useState(null);
   const [filter, setFilter] = useState("all");
 const [searchTerm, setSearchTerm] = useState("");
   // FORM DATA
@@ -248,10 +249,12 @@ const addTransaction = (e) => {
 };
   // DELETE TRANSACTION
   const deleteTransaction = (id) => {
-    setTransactions((previous) =>
-      previous.filter((item) => item.id !== id)
-    );
-  };
+  setTransactions((previous) =>
+    previous.filter((item) => item.id !== id)
+  );
+
+  setDeleteConfirmId(null);
+};
 
   // CATEGORY ICON
   const getCategoryIcon = (category) => {
@@ -651,7 +654,7 @@ const addTransaction = (e) => {
 </button>
                     <button
                       className="delete-button"
-                      onClick={() => deleteTransaction(item.id)}
+                    onClick={() => setDeleteConfirmId(item.id)}
                       aria-label={`Delete ${item.title}`}
                       title="Delete transaction"
                     >
@@ -816,7 +819,52 @@ const addTransaction = (e) => {
           </div>
         </div>
       )}
+{deleteConfirmId !== null && (
+  <div
+    className="modal-overlay"
+    onClick={() => setDeleteConfirmId(null)}
+  >
+    <div
+      className="transaction-modal"
+      onClick={(e) => e.stopPropagation()}
+    >
+      <div className="modal-heading">
+        <div>
+          <p>PLEASE CONFIRM</p>
+          <h2>Delete Transaction?</h2>
+        </div>
 
+        <button
+          className="modal-close"
+          onClick={() => setDeleteConfirmId(null)}
+        >
+          <X size={21} />
+        </button>
+      </div>
+
+      <p>
+        Are you sure you want to delete this transaction?
+        This action cannot be undone.
+      </p>
+
+      <div className="delete-confirm-actions">
+        <button
+          type="button"
+          onClick={() => setDeleteConfirmId(null)}
+        >
+          Cancel
+        </button>
+
+        <button
+          type="button"
+          onClick={() => deleteTransaction(deleteConfirmId)}
+        >
+          Delete
+        </button>
+      </div>
+    </div>
+  </div>
+)}
     </div>
   );
 }
