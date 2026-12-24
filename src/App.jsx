@@ -30,6 +30,8 @@ import {
   Car,
   BriefcaseBusiness,
   Download,
+  Sun,
+  Moon
 } from "lucide-react";
 
 import "./App.css";
@@ -78,6 +80,15 @@ function App() {
   }, [transactions]);
 
   const [showModal, setShowModal] = useState(false);
+  const [darkMode, setDarkMode] = useState(
+  localStorage.getItem("spendly-theme") === "dark"
+);
+useEffect(() => {
+  localStorage.setItem(
+    "spendly-theme",
+    darkMode ? "dark" : "light"
+  );
+}, [darkMode]);
   const [editingTransactionId, setEditingTransactionId] = useState(null);
   const [deleteConfirmId, setDeleteConfirmId] = useState(null);
   const [filter, setFilter] = useState("all");
@@ -314,7 +325,7 @@ const exportTransactions = () => {
   };
 
   return (
-    <div className="dashboard">
+    <div className={`dashboard ${darkMode ? "dark-theme" : ""}`}>
 
       {/* SIDEBAR */}
       <aside className="sidebar">
@@ -400,7 +411,14 @@ const exportTransactions = () => {
             >
               <Bell size={19} />
             </button>
-
+<button
+  className="icon-button theme-toggle"
+  onClick={() => setDarkMode((previous) => !previous)}
+  aria-label="Toggle theme"
+  title={darkMode ? "Switch to light mode" : "Switch to dark mode"}
+>
+  {darkMode ? <Sun size={19} /> : <Moon size={19} />}
+</button>
             <button
               className="add-button"
               onClick={() => setShowModal(true)}

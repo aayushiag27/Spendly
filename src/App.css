@@ -738,7 +738,7 @@
 }
 /* MONTHLY SUMMARY */
 
-.monthly-summary {
+ {
   margin: 30px 0;
 }
 
@@ -749,7 +749,7 @@
   margin-bottom: 18px;
 }
 
-.monthly-heading p {
+ p {
   color: #8060c9;
   font-size: 11px;
   font-weight: 700;
@@ -760,6 +760,10 @@
 .monthly-heading h2 {
   font-size: 21px;
   color: #29213c;
+}
+
+.dark-theme .monthly-heading h2 {
+  color: #f4f0ff;
 }
 
 .monthly-heading span {
@@ -796,7 +800,7 @@
 .monthly-card span {
   display: inline-block;
   margin-top: 9px;
-  color: #8060c9;
+  color: #8.monthly-heading060c9;
   font-size: 12px;
   font-weight: 600;
 }
@@ -1062,4 +1066,233 @@
   background: #8060c9;
   color: white;
   transform: translateY(-2px);
+}
+ /* DARK THEME */
+.dashboard.dark-theme {
+  background: #171525;
+  color: #f4f0ff;
+  min-height: 100vh;
+}
+
+.dark-theme .main-content {
+  background: #171525;
+  color: #f4f0ff;
+}
+
+.dark-theme .sidebar {
+  background: #211e32;
+  border-color: #343047;
+}
+
+.dark-theme .topbar,
+.dark-theme .welcome-section,
+.dark-theme .summary-card,
+.dark-theme .monthly-summary,
+.dark-theme .budget-section,
+.dark-theme .chart-section,
+.dark-theme .transactions-section {
+  background: #242137;
+  color: #f4f0ff;
+  border-color: #39354d;
+}
+
+.dark-theme h1,
+.dark-theme h2,
+.dark-theme h3,
+.dark-theme h4,
+.dark-theme p,
+.dark-theme span {
+  color: inherit;
+}
+
+.dark-theme .transaction {
+  border-color: #39354d;
+}
+
+.dark-theme .transaction-info p,
+.dark-theme .date-label {
+  color: #aaa4c0;
+}
+
+.dark-theme .search-box,
+.dark-theme .budget-input {
+  background: #302c45;
+  border-color: #45405d;
+  color: #fff;
+}
+
+.dark-theme .search-box input,
+.dark-theme .budget-input input {
+  color: #fff;
+}
+
+.dark-theme .theme-toggle {
+  background: #39334f;
+  color: #f5cf70;
+  border-color: #51496d;
+}
+/* DARK MODE - MONTHLY OVERVIEW */
+
+.dark-theme .monthly-card {
+  background: #302c45;
+  border: 1px solid #45405d;
+  box-shadow: none;
+}
+
+.dark-theme .monthly-card p {
+  color: #c0b9d2;
+}
+
+.dark-theme .monthly-card h3 {
+  color: #f4f0ff;
+}
+
+.dark-theme .monthly-card span {
+  color: #aaa4c0;
+}
+
+.dark-theme .monthly-heading h2 {
+  color: #f4f0ff;
+}
+
+.dark-theme .monthly-heading span {
+  color: #aaa4c0;
+}
+/* DARK MODE - EXPENSE BREAKDOWN */
+
+.dark-theme .chart-section {
+  background: #242137;
+  border-color: #39354d;
+}
+
+.dark-theme .chart-heading h2 {
+  color: #f4f0ff;
+}
+
+.dark-theme .chart-heading p {
+  color: #b9a5ed;
+}
+
+.dark-theme .chart-heading > span {
+  background: #39334f;
+  color: #d6c6ff;
+}
+
+.dark-theme .legend-item {
+  color: #c0b9d2;
+}
+
+.dark-theme .legend-item strong {
+  color: #f4f0ff;
+}
+
+.dark-theme .chart-empty {
+  color: #aaa4c0;
+}
+/* DARK MODE - TRANSACTION CONTROLS */
+
+.dark-theme .filter-button {
+  background: #302c45;
+  color: #d0c9df;
+  border-color: #45405d;
+}
+
+.dark-theme .filter-button:hover {
+  background: #39334f;
+  color: #ffffff;
+}
+
+.dark-theme .filter-button.active {
+  background: #8060c9;
+  color: #ffffff;
+  border-color: #8060c9;
+}
+
+.dark-theme .delete-button {
+  background: #49303c;
+  color: #ff9999;
+}
+
+.dark-theme .delete-button:hover {
+  background: #603b49;
+}
+/* DARK MODE - TRANSACTIONS COUNT */
+
+.dark-theme .view-all {
+  background: #39334f;
+  color: #e5dcff;
+  border: 1px solid #51496d;
+}
+.dark-theme .edit-button {
+  background: #39334f;
+  color: #d6c6ff;
+  border: 1px solid #51496d;
+}
+/* DARK MODE - BUDGET TEXT */
+
+.dark-theme .budget-heading h2 {
+  color: #f4f0ff;
+}
+
+.dark-theme .budget-details span {
+  color: #c0b9d2;
+}
+
+.dark-theme .budget-details strong {
+  color: #f4f0ff;
+}
+
+.dark-theme .budget-message {
+  color: #c0b9d2;
+}
+/* DARK MODE - TRANSACTION MODAL */
+
+.dark-theme .transaction-modal {
+  background: #242137;
+  color: #f4f0ff;
+  border: 1px solid #45405d;
+}
+
+.dark-theme .modal-heading h2 {
+  color: #f4f0ff;
+}
+
+.dark-theme .modal-heading p {
+  color: #b9a5ed;
+}
+
+.dark-theme .transaction-modal label {
+  color: #d8d2e8;
+}
+
+.dark-theme .transaction-modal input,
+.dark-theme .transaction-modal select {
+  background: #302c45;
+  color: #f4f0ff;
+  border: 1px solid #51496d;
+}
+
+.dark-theme .transaction-modal input::placeholder {
+  color: #aaa4c0;
+}
+
+.dark-theme .modal-close {
+  background: #39334f;
+  color: #d6c6ff;
+}
+
+.dark-theme .type-option {
+  background: #302c45;
+  color: #e5dcff;
+  border-color: #51496d;
+}
+
+.dark-theme .type-option.selected-expense {
+  background: #49303c;
+  color: #ffaaa0;
+}
+
+.dark-theme .type-option.selected-income {
+  background: #25483f;
+  color: #8ac9b8;
 }
