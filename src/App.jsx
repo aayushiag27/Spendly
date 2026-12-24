@@ -23,12 +23,13 @@ import {
   Home,
   CircleDollarSign,
   X,
- Trash2,
-Pencil,
+  Trash2,
+  Pencil,
   Gift,
   GraduationCap,
   Car,
   BriefcaseBusiness,
+  Download,
 } from "lucide-react";
 
 import "./App.css";
@@ -255,7 +256,47 @@ const addTransaction = (e) => {
 
   setDeleteConfirmId(null);
 };
+// EXPORT TRANSACTIONS TO CSV
+const exportTransactions = () => {
+  if (transactions.length === 0) {
+    alert("No transactions available to export!");
+    return;
+  }
 
+  const headers = ["Title", "Amount", "Type", "Category", "Date"];
+
+  const rows = transactions.map((item) => [
+    item.title,
+    item.amount,
+    item.type,
+    item.category,
+    item.date,
+  ]);
+
+  const csvContent = [
+    headers,
+    ...rows,
+  ]
+    .map((row) =>
+      row
+        .map((value) => `"${String(value).replace(/"/g, '""')}"`)
+        .join(",")
+    )
+    .join("\n");
+
+  const blob = new Blob([csvContent], {
+    type: "text/csv;charset=utf-8;",
+  });
+
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+
+  link.href = url;
+  link.download = "spendly-transactions.csv";
+  link.click();
+
+  URL.revokeObjectURL(url);
+};
   // CATEGORY ICON
   const getCategoryIcon = (category) => {
     return categoryIcons[category] || BriefcaseBusiness;
@@ -367,6 +408,13 @@ const addTransaction = (e) => {
               <Plus size={19} />
               Add Transaction
             </button>
+            <button
+  className="export-button"
+  onClick={exportTransactions}
+>
+  <Download size={18} />
+  Export CSV
+</button>
           </div>
         </header>
 
