@@ -660,3 +660,354 @@
     padding: 21px;
   }
 }
+/* TRANSACTION FILTERS */
+
+.filter-buttons {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+}
+
+.filter-button {
+  border: 1px solid #e8e2f2;
+  background: #ffffff;
+  color: #777087;
+  padding: 9px 16px;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.25s ease;
+}
+
+.filter-button:hover {
+  background: #f3efff;
+  color: #8060c9;
+}
+
+.filter-button.active {
+  background: #8060c9;
+  color: #ffffff;
+  border-color: #8060c9;
+  box-shadow: 0 4px 12px rgba(128, 96, 201, 0.2);
+}
+/* SEARCH BAR */
+
+.search-box {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: #ffffff;
+  border: 1px solid #e8e2f2;
+  border-radius: 12px;
+  padding: 0 13px;
+  height: 44px;
+  width: 230px;
+  color: #8060c9;
+  transition: all 0.25s ease;
+}
+
+.search-box:focus-within {
+  border-color: #8060c9;
+  box-shadow: 0 0 0 3px rgba(128, 96, 201, 0.1);
+}
+
+.search-box input {
+  border: none;
+  outline: none;
+  background: transparent;
+  width: 100%;
+  min-width: 0;
+  color: #29213c;
+  font-size: 13px;
+}
+
+.search-box input::placeholder {
+  color: #aaa3b7;
+}
+
+.search-box button {
+  border: none;
+  background: transparent;
+  color: #8c849c;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  padding: 3px;
+}
+/* MONTHLY SUMMARY */
+
+.monthly-summary {
+  margin: 30px 0;
+}
+
+.monthly-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 18px;
+}
+
+.monthly-heading p {
+  color: #8060c9;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  margin-bottom: 6px;
+}
+
+.monthly-heading h2 {
+  font-size: 21px;
+  color: #29213c;
+}
+
+.monthly-heading span {
+  color: #827b90;
+  font-size: 13px;
+}
+
+.monthly-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 18px;
+}
+
+.monthly-card {
+  background: #ffffff;
+  border: 1px solid #eee9f5;
+  border-radius: 18px;
+  padding: 22px;
+  box-shadow: 0 5px 20px rgba(45, 30, 80, 0.04);
+}
+
+.monthly-card p {
+  color: #827b90;
+  font-size: 13px;
+  margin-bottom: 12px;
+}
+
+.monthly-card h3 {
+  color: #29213c;
+  font-size: 23px;
+  font-weight: 800;
+}
+
+.monthly-card span {
+  display: inline-block;
+  margin-top: 9px;
+  color: #8060c9;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+@media (max-width: 700px) {
+  .monthly-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .monthly-heading {
+    align-items: flex-start;
+    gap: 10px;
+  }
+}
+/* EXPENSE BREAKDOWN CHART */
+
+.chart-section {
+  background: #ffffff;
+  border: 1px solid #eee9f5;
+  border-radius: 20px;
+  padding: 25px;
+  margin: 25px 0;
+  box-shadow: 0 5px 20px rgba(45, 30, 80, 0.04);
+}
+
+.chart-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+}
+
+.chart-heading p {
+  color: #8060c9;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  margin-bottom: 6px;
+}
+
+.chart-heading h2 {
+  color: #29213c;
+  font-size: 21px;
+}
+
+.chart-heading > span {
+  background: #f3efff;
+  color: #8060c9;
+  padding: 8px 13px;
+  border-radius: 9px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.chart-content {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  gap: 20px;
+}
+
+.donut-chart {
+  width: 100%;
+  min-width: 0;
+}
+
+.chart-legend {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #625b70;
+  font-size: 13px;
+}
+
+.legend-dot {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.legend-item strong {
+  margin-left: auto;
+  color: #29213c;
+  font-size: 13px;
+}
+
+.chart-empty {
+  color: #827b90;
+  padding: 30px 0;
+  text-align: center;
+}
+
+@media (max-width: 700px) {
+  .chart-content {
+    grid-template-columns: 1fr;
+  }
+
+  .chart-legend {
+    padding: 0 10px;
+  }
+}
+
+/* BUDGET TRACKER */
+
+.budget-section {
+  background: linear-gradient(135deg, #f4efff, #fff0ec);
+  border: 1px solid #e9defc;
+  border-radius: 20px;
+  padding: 25px;
+  margin: 25px 0;
+  box-shadow: 0 5px 20px rgba(45, 30, 80, 0.04);
+}
+
+.budget-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+  margin-bottom: 25px;
+}
+
+.budget-heading p {
+  color: #8060c9;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  margin-bottom: 6px;
+}
+
+.budget-heading h2 {
+  color: #29213c;
+  font-size: 21px;
+}
+
+.budget-input {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  background: white;
+  border: 1px solid #e5dcf5;
+  border-radius: 10px;
+  padding: 9px 12px;
+  color: #8060c9;
+  font-weight: 700;
+}
+
+.budget-input input {
+  width: 100px;
+  border: none;
+  outline: none;
+  color: #29213c;
+  font-size: 15px;
+  font-weight: 700;
+  background: transparent;
+}
+
+.budget-details {
+  display: flex;
+  justify-content: space-between;
+  gap: 15px;
+  margin-bottom: 18px;
+}
+
+.budget-details div {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.budget-details span {
+  color: #81788f;
+  font-size: 12px;
+}
+
+.budget-details strong {
+  color: #29213c;
+  font-size: 19px;
+}
+
+.budget-progress {
+  width: 100%;
+  height: 11px;
+  background: #e5dcf5;
+  border-radius: 20px;
+  overflow: hidden;
+}
+
+.budget-progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #8060c9, #ffad9e);
+  border-radius: 20px;
+  transition: width 0.4s ease;
+}
+
+.budget-message {
+  margin-top: 12px;
+  color: #625b70;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+@media (max-width: 500px) {
+  .budget-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}

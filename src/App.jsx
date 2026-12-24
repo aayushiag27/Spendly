@@ -1,6 +1,12 @@
 
-import { useState } from "react";
-
+import { useEffect, useState } from "react";
+import {
+  PieChart,
+  Pie,
+  Cell,
+  Tooltip,
+  ResponsiveContainer,
+} from "recharts";
 import {
   LayoutDashboard,
   ArrowLeftRight,
@@ -15,10 +21,10 @@ import {
   Coffee,
   ShoppingBag,
   Home,
-  Utensils,
   CircleDollarSign,
   X,
-  Trash2,
+ Trash2,
+Pencil,
   Gift,
   GraduationCap,
   Car,
@@ -48,9 +54,33 @@ const categoryIcons = {
 };
 
 function App() {
-  const [transactions, setTransactions] = useState(initialTransactions);
-  const [showModal, setShowModal] = useState(false);
+  // TRANSACTIONS + LOCAL STORAGE
+  const [transactions, setTransactions] = useState(() => {
+    try {
+      const savedTransactions = localStorage.getItem(
+        "spendly-transactions"
+      );
 
+      return savedTransactions
+        ? JSON.parse(savedTransactions)
+        : initialTransactions;
+    } catch {
+      return initialTransactions;
+    }
+  });
+
+  useEffect(() => {
+    localStorage.setItem(
+      "spendly-transactions",
+      JSON.stringify(transactions)
+    );
+  }, [transactions]);
+
+  const [showModal, setShowModal] = useState(false);
+  const [editingTransactionId, setEditingTransactionId] = useState(null);
+  const [filter, setFilter] = useState("all");
+const [searchTerm, setSearchTerm] = useState("");
+  // FORM DATA
   const [formData, setFormData] = useState({
     title: "",
     amount: "",
@@ -59,6 +89,7 @@ function App() {
     date: new Date().toLocaleDateString("en-CA"),
   });
 
+  // FINANCIAL CALCULATIONS
   const totalIncome = transactions
     .filter((item) => item.type === "income")
     .reduce((sum, item) => sum + item.amount, 0);
@@ -69,52 +100,173 @@ function App() {
 
   const balance = totalIncome - totalExpenses;
 
+const [monthlyBudget, setMonthlyBudget] = useState(() => {
+  const savedBudget = localStorage.getItem("spendly-budget");
+  return savedBudget ? Number(savedBudget) : 20000;
+});
+
+
+const saveBudget = (value) => {
+  const amount = Number(value);
+
+  if (amount >= 0) {
+    setMonthlyBudget(amount);
+    localStorage.setItem("spendly-budget", String(amount));
+  }
+};
+
+const currentMonth = new Date().toISOString().slice(0, 7);
+
+const monthlyTransactions = transactions.filter(
+  (item) => item.date.startsWith(currentMonth)
+);
+
+const monthlyIncome = monthlyTransactions
+  .filter((item) => item.type === "income")
+  .reduce((sum, item) => sum + item.amount, 0);
+
+const monthlyExpenses = monthlyTransactions
+  .filter((item) => item.type === "expense")
+  .reduce((sum, item) => sum + item.amount, 0);
+// MONTHLY BUDGET
+
+const budgetSpent = monthlyExpenses;
+
+const budgetRemaining = monthlyBudget - budgetSpent;
+
+const budgetPercentage =
+  monthlyBudget > 0
+    ? Math.min((budgetSpent / monthlyBudget) * 100, 100)
+    : 0;
+const savings = monthlyIncome - monthlyExpenses;
+
+const savingsPercentage =
+  monthlyIncome > 0
+    ? Math.round((savings / monthlyIncome) * 100)
+    : 0;
+
+// EXPENSE CATEGORY BREAKDOWN
+const categoryExpenses = Object.values(
+  monthlyTransactions
+    .filter((item) => item.type === "expense")
+    .reduce((result, item) => {
+      if (!result[item.category]) {
+        result[item.category] = {
+          name: item.category,
+          value: 0,
+        };
+      }
+
+      result[item.category].value += item.amount;
+      return result;
+    }, {})
+);
+
+const chartColors = [
+  "#8060c9",
+  "#ffad9e",
+  "#f5cf70",
+  "#8ac9b8",
+  "#91a9e8",
+  "#d69acb",
+  "#a8b4c2",
+];
+  monthlyIncome > 0
+    ? Math.round((savings / monthlyIncome) * 100)
+    : 0;
+  const filteredTransactions = transactions.filter((item) => {
+  const matchesFilter =
+    filter === "all" || item.type === filter;
+
+  const matchesSearch = item.title
+    .toLowerCase()
+    .includes(searchTerm.toLowerCase());
+
+  return matchesFilter && matchesSearch;
+});
+
   const formatMoney = (amount) =>
     `₹${amount.toLocaleString("en-IN", {
       minimumFractionDigits: 2,
       maximumFractionDigits: 2,
     })}`;
+// EDIT TRANSACTION
+const editTransaction = (item) => {
+  setFormData({
+    title: item.title,
+    amount: String(item.amount),
+    type: item.type,
+    category: item.category,
+    date: item.date,
+  });
 
-  const addTransaction = (e) => {
-    e.preventDefault();
+  setEditingTransactionId(item.id);
+  setShowModal(true);
+};
+  // ADD TRANSACTION
+const addTransaction = (e) => {
+  e.preventDefault();
 
-    const newTransaction = {
-      id: Date.now(),
-      title: formData.title.trim(),
-      amount: Number(formData.amount),
-      type: formData.type,
-      category: formData.category,
-      date: formData.date,
-    };
-
-    setTransactions((previous) => [newTransaction, ...previous]);
-
-    setFormData({
-      title: "",
-      amount: "",
-      type: "expense",
-      category: "Food & Drinks",
-      date: new Date().toLocaleDateString("en-CA"),
-    });
-
-    setShowModal(false);
+  const transactionData = {
+    title: formData.title.trim(),
+    amount: Number(formData.amount),
+    type: formData.type,
+    category: formData.category,
+    date: formData.date,
   };
 
+  if (editingTransactionId !== null) {
+    // UPDATE EXISTING TRANSACTION
+    setTransactions((previous) =>
+      previous.map((item) =>
+        item.id === editingTransactionId
+          ? { ...item, ...transactionData }
+          : item
+      )
+    );
+  } else {
+    // ADD NEW TRANSACTION
+    setTransactions((previous) => [
+      {
+        id: Date.now(),
+        ...transactionData,
+      },
+      ...previous,
+    ]);
+  }
+
+  setFormData({
+    title: "",
+    amount: "",
+    type: "expense",
+    category: "Food & Drinks",
+    date: new Date().toLocaleDateString("en-CA"),
+  });
+
+  setEditingTransactionId(null);
+  setShowModal(false);
+};
+  // DELETE TRANSACTION
   const deleteTransaction = (id) => {
     setTransactions((previous) =>
       previous.filter((item) => item.id !== id)
     );
   };
 
+  // CATEGORY ICON
   const getCategoryIcon = (category) => {
     return categoryIcons[category] || BriefcaseBusiness;
   };
 
+  // DATE FORMAT
   const formatDate = (date) => {
-    return new Date(`${date}T12:00:00`).toLocaleDateString("en-IN", {
-      day: "numeric",
-      month: "short",
-    });
+    return new Date(`${date}T12:00:00`).toLocaleDateString(
+      "en-IN",
+      {
+        day: "numeric",
+        month: "short",
+      }
+    );
   };
 
   return (
@@ -126,7 +278,9 @@ function App() {
           <div className="logo-icon">
             <Wallet size={25} />
           </div>
-          <h2>Spendly<span>.</span></h2>
+          <h2>
+            Spendly<span>.</span>
+          </h2>
         </div>
 
         <p className="menu-heading">MENU</p>
@@ -174,16 +328,32 @@ function App() {
 
         <header className="topbar">
           <div>
-            <p className="date-label">SUNDAY, 20 DECEMBER 2026</p>
+            <p className="date-label">
+              SUNDAY, 20 DECEMBER 2026
+            </p>
             <h1>Dashboard</h1>
           </div>
 
           <div className="topbar-actions">
-            <button className="icon-button" aria-label="Search">
-              <Search size={19} />
-            </button>
+            <div className="search-box">
+  <Search size={18} />
+  <input
+    type="text"
+    placeholder="Search transactions..."
+    value={searchTerm}
+    onChange={(e) => setSearchTerm(e.target.value)}
+  />
+  {searchTerm && (
+    <button onClick={() => setSearchTerm("")}>
+      <X size={16} />
+    </button>
+  )}
+</div>
 
-            <button className="icon-button" aria-label="Notifications">
+            <button
+              className="icon-button"
+              aria-label="Notifications"
+            >
               <Bell size={19} />
             </button>
 
@@ -202,9 +372,14 @@ function App() {
           <div>
             <p>YOUR FINANCIAL OVERVIEW</p>
             <h2>Hey Aayushi! 👋</h2>
-            <h3>Let's make your money work smarter.</h3>
+            <h3>
+              Let's make your money work smarter.
+            </h3>
           </div>
-          <div className="welcome-decoration">💸</div>
+
+          <div className="welcome-decoration">
+            💸
+          </div>
         </section>
 
         {/* SUMMARY CARDS */}
@@ -213,8 +388,11 @@ function App() {
           <div className="summary-card balance-card">
             <div className="card-top">
               <span>Total Balance</span>
-              <div className="card-icon"><Wallet /></div>
+              <div className="card-icon">
+                <Wallet />
+              </div>
             </div>
+
             <h2>{formatMoney(balance)}</h2>
             <p>Available in your account</p>
           </div>
@@ -222,8 +400,11 @@ function App() {
           <div className="summary-card income-card">
             <div className="card-top">
               <span>Total Income</span>
-              <div className="card-icon"><ArrowUpRight /></div>
+              <div className="card-icon">
+                <ArrowUpRight />
+              </div>
             </div>
+
             <h2>{formatMoney(totalIncome)}</h2>
             <p>Total money received</p>
           </div>
@@ -231,14 +412,150 @@ function App() {
           <div className="summary-card expense-card">
             <div className="card-top">
               <span>Total Expenses</span>
-              <div className="card-icon"><ArrowDownRight /></div>
+              <div className="card-icon">
+                <ArrowDownRight />
+              </div>
             </div>
+
             <h2>{formatMoney(totalExpenses)}</h2>
             <p>Total money spent</p>
           </div>
 
         </section>
+{/* MONTHLY SUMMARY */}
+<section className="monthly-summary">
+  <div className="monthly-heading">
+    <div>
+      <p>THIS MONTH</p>
+      <h2>Monthly Overview</h2>
+    </div>
+    <span>📅 {new Date().toLocaleDateString("en-IN", {
+      month: "long",
+      year: "numeric",
+    })}</span>
+  </div>
 
+  <div className="monthly-grid">
+    <div className="monthly-card">
+      <p>Monthly Income</p>
+      <h3>{formatMoney(monthlyIncome)}</h3>
+    </div>
+
+    <div className="monthly-card">
+      <p>Monthly Expenses</p>
+      <h3>{formatMoney(monthlyExpenses)}</h3>
+    </div>
+
+    <div className="monthly-card">
+      <p>Monthly Savings</p>
+      <h3>{formatMoney(savings)}</h3>
+      <span>{savingsPercentage}% savings rate</span>
+    </div>
+  </div>
+</section>
+
+{/* BUDGET TRACKER */}
+<section className="budget-section">
+  <div className="budget-heading">
+    <div>
+      <p>MONTHLY BUDGET</p>
+      <h2>Budget Tracker</h2>
+    </div>
+
+    <div className="budget-input">
+      <span>₹</span>
+      <input
+        type="number"
+        min="0"
+        value={monthlyBudget}
+        onChange={(e) => saveBudget(e.target.value)}
+      />
+    </div>
+  </div>
+
+  <div className="budget-details">
+    <div>
+      <span>Spent</span>
+      <strong>{formatMoney(budgetSpent)}</strong>
+    </div>
+
+    <div>
+      <span>Remaining</span>
+      <strong>{formatMoney(budgetRemaining)}</strong>
+    </div>
+  </div>
+
+  <div className="budget-progress">
+    <div
+      className="budget-progress-fill"
+      style={{ width: `${budgetPercentage}%` }}
+    />
+  </div>
+
+  <p className="budget-message">
+    {budgetRemaining >= 0
+      ? `${formatMoney(budgetRemaining)} remaining this month`
+      : `${formatMoney(Math.abs(budgetRemaining))} over budget`}
+  </p>
+</section>
+
+{/* EXPENSE BREAKDOWN */}
+<section className="chart-section">
+  <div className="chart-heading">
+    <div>
+      <p>WHERE YOUR MONEY GOES</p>
+      <h2>Expense Breakdown</h2>
+    </div>
+    <span>This Month</span>
+  </div>
+
+  {categoryExpenses.length === 0 ? (
+    <p className="chart-empty">No expenses recorded this month.</p>
+  ) : (
+    <div className="chart-content">
+     
+<div className="donut-chart">
+  <PieChart width={300} height={260}>
+    <Pie
+      data={categoryExpenses}
+      dataKey="value"
+      nameKey="name"
+      cx="50%"
+      cy="50%"
+      innerRadius={65}
+      outerRadius={100}
+      paddingAngle={4}
+    >
+      {categoryExpenses.map((entry, index) => (
+        <Cell
+          key={entry.name}
+          fill={chartColors[index % chartColors.length]}
+        />
+      ))}
+    </Pie>
+
+    <Tooltip formatter={(value) => formatMoney(value)} />
+  </PieChart>
+</div>
+
+      <div className="chart-legend">
+        {categoryExpenses.map((item, index) => (
+          <div className="legend-item" key={item.name}>
+            <span
+              className="legend-dot"
+              style={{
+                backgroundColor:
+                  chartColors[index % chartColors.length],
+              }}
+            />
+            <span>{item.name}</span>
+            <strong>{formatMoney(item.value)}</strong>
+          </div>
+        ))}
+      </div>
+    </div>
+  )}
+</section>
         {/* TRANSACTIONS */}
         <section className="transactions-section">
 
@@ -247,7 +564,28 @@ function App() {
               <p>YOUR ACTIVITY</p>
               <h2>Recent Transactions</h2>
             </div>
+<div className="filter-buttons">
+  <button
+    className={filter === "all" ? "filter-button active" : "filter-button"}
+    onClick={() => setFilter("all")}
+  >
+    All
+  </button>
 
+  <button
+    className={filter === "income" ? "filter-button active" : "filter-button"}
+    onClick={() => setFilter("income")}
+  >
+    Income
+  </button>
+
+  <button
+    className={filter === "expense" ? "filter-button active" : "filter-button"}
+    onClick={() => setFilter("expense")}
+  >
+    Expenses
+  </button>
+</div>
             <span className="view-all">
               {transactions.length} transactions
             </span>
@@ -255,29 +593,34 @@ function App() {
 
           <div className="transaction-list">
 
-            {transactions.length === 0 ? (
+            {filteredTransactions.length === 0 ? (
               <div className="empty-state">
                 <Wallet size={38} />
-                <h3>No transactions yet!</h3>
-                <p>Add your first transaction to get started.</p>
+                <h3>No transactions found!</h3>
+<p>Try another filter or add a transaction.</p>
               </div>
             ) : (
-              transactions.map((item) => {
+             filteredTransactions.map((item) => {
                 const Icon = getCategoryIcon(item.category);
 
                 return (
-                  <div className="transaction" key={item.id}>
-                    <div className={`transaction-icon ${
-                      item.type === "income"
-                        ? "salary"
-                        : item.category === "Food & Drinks"
-                          ? "food"
-                          : item.category === "Shopping"
-                            ? "shopping"
-                            : item.category === "Home"
-                              ? "home"
-                              : "dining"
-                    }`}>
+                  <div
+                    className="transaction"
+                    key={item.id}
+                  >
+                    <div
+                      className={`transaction-icon ${
+                        item.type === "income"
+                          ? "salary"
+                          : item.category === "Food & Drinks"
+                            ? "food"
+                            : item.category === "Shopping"
+                              ? "shopping"
+                              : item.category === "Home"
+                                ? "home"
+                                : "dining"
+                      }`}
+                    >
                       <Icon size={20} />
                     </div>
 
@@ -288,13 +631,24 @@ function App() {
                       </p>
                     </div>
 
-                    <strong className={
-                      item.type === "income" ? "positive" : "negative"
-                    }>
+                    <strong
+                      className={
+                        item.type === "income"
+                          ? "positive"
+                          : "negative"
+                      }
+                    >
                       {item.type === "income" ? "+" : "−"}
                       {formatMoney(item.amount)}
                     </strong>
-
+<button
+  className="edit-button"
+  onClick={() => editTransaction(item)}
+  aria-label={`Edit ${item.title}`}
+  title="Edit transaction"
+>
+  <Pencil size={16} />
+</button>
                     <button
                       className="delete-button"
                       onClick={() => deleteTransaction(item.id)}
@@ -323,10 +677,15 @@ function App() {
             className="transaction-modal"
             onClick={(e) => e.stopPropagation()}
           >
+
             <div className="modal-heading">
               <div>
                 <p>MANAGE YOUR MONEY</p>
-                <h2>Add Transaction</h2>
+              <h2>
+  {editingTransactionId !== null
+    ? "Edit Transaction"
+    : "Add Transaction"}
+</h2>
               </div>
 
               <button
@@ -371,6 +730,7 @@ function App() {
               />
 
               <label>Transaction Type</label>
+
               <div className="type-selector">
                 <button
                   type="button"
@@ -442,9 +802,14 @@ function App() {
                 required
               />
 
-              <button type="submit" className="save-transaction">
+              <button
+                type="submit"
+                className="save-transaction"
+              >
                 <Plus size={18} />
-                Save Transaction
+               {editingTransactionId !== null
+  ? "Update Transaction"
+  : "Save Transaction"}
               </button>
 
             </form>
