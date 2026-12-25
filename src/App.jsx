@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { NavLink, useLocation } from "react-router-dom";
 import Analytics from "./Analytics";
 import WalletPage from "./Wallet";
+import SettingsPage from "./Settings";
 
 import {
   PieChart,
@@ -372,10 +373,15 @@ const exportTransactions = () => {
         </nav>
 
         <div className="sidebar-bottom">
-          <a className="nav-item" href="#">
-            <Settings size={20} />
-            Settings
-          </a>
+          <NavLink
+  to="/settings"
+  className={({ isActive }) =>
+    isActive ? "nav-item active" : "nav-item"
+  }
+>
+  <Settings size={20} />
+  Settings
+</NavLink>
 
           <div className="profile">
             <div className="profile-avatar">A</div>
@@ -399,6 +405,8 @@ const exportTransactions = () => {
     transactions={transactions}
     formatMoney={formatMoney}
   />
+) : location.pathname === "/settings" ? (
+  <SettingsPage />
 ) : (
   <>
         <header className="topbar">
