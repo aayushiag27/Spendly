@@ -5,6 +5,7 @@ import Analytics from "./Analytics";
 import WalletPage from "./Wallet";
 import SettingsPage from "./Settings";
 import Transactions from "./Transactions";
+import Notifications from "./Notifications";
 import {
   PieChart,
   Pie,
@@ -84,6 +85,7 @@ function App() {
   }, [transactions]);
 
   const [showModal, setShowModal] = useState(false);
+const [showNotifications, setShowNotifications] = useState(false);
 
   const [editingTransactionId, setEditingTransactionId] = useState(null);
   const [deleteConfirmId, setDeleteConfirmId] = useState(null);
@@ -233,15 +235,50 @@ const addTransaction = (e) => {
     );
   } else {
     // ADD NEW TRANSACTION
+    const newTransaction = {
+      id: Date.now(),
+      ...transactionData,
+    };
+
     setTransactions((previous) => [
-      {
-        id: Date.now(),
-        ...transactionData,
-      },
+      newTransaction,
       ...previous,
     ]);
-  }
 
+    // CHECK NOTIFICATION PREFERENCES
+    const savedPreferences = JSON.parse(
+      localStorage.getItem("spendly-notification-preferences") ||
+        '{"transactionAlerts":true}'
+    );
+
+    if (savedPreferences.transactionAlerts) {
+      const existingNotifications = JSON.parse(
+        localStorage.getItem("spendly-notifications") || "[]"
+      );
+
+      const newNotification = {
+        id: Date.now() + 1,
+        type: "transaction",
+        title:
+          transactionData.type === "income"
+            ? "Income Added"
+            : "Expense Added",
+        message: `${transactionData.title} — ₹${transactionData.amount.toLocaleString("en-IN")} added successfully.`,
+        date: new Date().toLocaleString("en-IN"),
+        read: false,
+      };
+
+      localStorage.setItem(
+        "spendly-notifications",
+        JSON.stringify([
+          newNotification,
+          ...existingNotifications,
+        ])
+      );
+
+      window.dispatchEvent(new Event("spendly-notifications-updated"));
+    }
+  }
   setFormData({
     title: "",
     amount: "",
@@ -457,12 +494,13 @@ const exportTransactions = () => {
   )}
 </div>
 
-            <button
-              className="icon-button"
-              aria-label="Notifications"
-            >
-              <Bell size={19} />
-            </button>
+          <button
+  className="icon-button"
+  aria-label="Notifications"
+  onClick={() => setShowNotifications(true)}
+>
+  <Bell size={19} />
+</button>
 
 
             <button
@@ -777,12 +815,18 @@ const exportTransactions = () => {
               })
             )}
 
-          </div>
-                </section>
+                      </div>
+        </section>
         </>
       )}
       </main>
-      {/* ADD TRANSACTION MODAL */}
+
+      {/* NOTIFICATIONS PANEL */}
+      <Notifications
+        open={showNotifications}
+        onClose={() => setShowNotifications(false)}
+      />      
+ {/* ADD TRANSACTION MODAL */}
       {showModal && (
         <div
           className="modal-overlay"

@@ -6,6 +6,10 @@ import {
   Bell,
   ShieldCheck,
   Save,
+  Wallet,
+  Target,
+  Receipt,
+  CalendarDays,
 } from "lucide-react";
 import "./Settings.css";
 
@@ -16,19 +20,36 @@ function SettingsPage() {
     try {
       return saved
         ? JSON.parse(saved)
+        : { name: "Aayushi", email: "" };
+    } catch {
+      return { name: "Aayushi", email: "" };
+    }
+  });
+
+  const [preferences, setPreferences] = useState(() => {
+    const saved = localStorage.getItem("spendly-notification-preferences");
+
+    try {
+      return saved
+        ? JSON.parse(saved)
         : {
-            name: "Aayushi",
-            email: "",
+            budgetAlerts: true,
+            savingsUpdates: true,
+            transactionAlerts: true,
+            weeklySummary: false,
           };
     } catch {
       return {
-        name: "Aayushi",
-        email: "",
+        budgetAlerts: true,
+        savingsUpdates: true,
+        transactionAlerts: true,
+        weeklySummary: false,
       };
     }
   });
 
   const [savedMessage, setSavedMessage] = useState("");
+  const [notificationMessage, setNotificationMessage] = useState("");
 
   const handleChange = (e) => {
     setProfile({
@@ -43,6 +64,49 @@ function SettingsPage() {
     localStorage.setItem("spendly-profile", JSON.stringify(profile));
     setSavedMessage("Profile updated successfully!");
   };
+
+  const handlePreferenceChange = (e) => {
+    setPreferences({
+      ...preferences,
+      [e.target.name]: e.target.checked,
+    });
+    setNotificationMessage("");
+  };
+
+  const handleSavePreferences = () => {
+    localStorage.setItem(
+      "spendly-notification-preferences",
+      JSON.stringify(preferences)
+    );
+    setNotificationMessage("Notification preferences saved!");
+  };
+
+  const notificationOptions = [
+    {
+      name: "budgetAlerts",
+      title: "Budget Alerts",
+      description: "Get notified when your monthly budget is nearly exhausted.",
+      icon: Wallet,
+    },
+    {
+      name: "savingsUpdates",
+      title: "Savings Goal Updates",
+      description: "Stay updated on your savings goal progress.",
+      icon: Target,
+    },
+    {
+      name: "transactionAlerts",
+      title: "Transaction Alerts",
+      description: "Get updates when transactions are added.",
+      icon: Receipt,
+    },
+    {
+      name: "weeklySummary",
+      title: "Weekly Summary",
+      description: "Receive a weekly overview of your spending.",
+      icon: CalendarDays,
+    },
+  ];
 
   return (
     <div className="settings-page">
@@ -108,9 +172,51 @@ function SettingsPage() {
           </div>
           <div>
             <h2>Notifications</h2>
-            <p>Notification preferences will be available here.</p>
+            <p>Choose which updates you want to receive.</p>
           </div>
         </div>
+
+        <div className="notification-options">
+          {notificationOptions.map((option) => {
+            const Icon = option.icon;
+
+            return (
+              <div className="notification-option" key={option.name}>
+                <div className="notification-option-icon">
+                  <Icon size={19} />
+                </div>
+
+                <div className="notification-option-info">
+                  <h3>{option.title}</h3>
+                  <p>{option.description}</p>
+                </div>
+
+                <label className="notification-switch">
+                  <input
+                    type="checkbox"
+                    name={option.name}
+                    checked={preferences[option.name]}
+                    onChange={handlePreferenceChange}
+                  />
+                  <span className="notification-switch-slider"></span>
+                </label>
+              </div>
+            );
+          })}
+        </div>
+
+        <button
+          type="button"
+          className="settings-save-button"
+          onClick={handleSavePreferences}
+        >
+          <Save size={18} />
+          Save Preferences
+        </button>
+
+        {notificationMessage && (
+          <p className="settings-success">{notificationMessage}</p>
+        )}
       </section>
 
       <section className="settings-card">
