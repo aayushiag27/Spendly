@@ -2,6 +2,8 @@
 import { useEffect, useState } from "react";
 import { NavLink, useLocation } from "react-router-dom";
 import Analytics from "./Analytics";
+import WalletPage from "./Wallet";
+
 import {
   PieChart,
   Pie,
@@ -177,9 +179,7 @@ const chartColors = [
   "#d69acb",
   "#a8b4c2",
 ];
-  monthlyIncome > 0
-    ? Math.round((savings / monthlyIncome) * 100)
-    : 0;
+  
   const filteredTransactions = transactions.filter((item) => {
   const matchesFilter =
     filter === "all" || item.type === filter;
@@ -334,25 +334,41 @@ const exportTransactions = () => {
         <p className="menu-heading">MENU</p>
 
         <nav className="navigation">
-          <a className="nav-item active" href="#">
-            <LayoutDashboard size={20} />
-            Dashboard
-          </a>
+         <NavLink
+  to="/"
+  end
+  className={({ isActive }) =>
+    isActive ? "nav-item active" : "nav-item"
+  }
+>
+  <LayoutDashboard size={20} />
+  Dashboard
+</NavLink>
 
-          <a className="nav-item" href="#">
-            <ArrowLeftRight size={20} />
-            Transactions
-          </a>
+          <a className="nav-item" href="#transactions">
+  <ArrowLeftRight size={20} />
+  Transactions
+</a>
 
-          <a className="nav-item" href="#">
-            <Wallet size={20} />
-            My Wallet
-          </a>
+       <NavLink
+  to="/wallet"
+  className={({ isActive }) =>
+    isActive ? "nav-item active" : "nav-item"
+  }
+>
+  <Wallet size={20} />
+  My Wallet
+</NavLink>
 
-          <a className="nav-item" href="#">
-            <ChartNoAxesCombined size={20} />
-            Analytics
-          </a>
+          <NavLink
+  to="/analytics"
+  className={({ isActive }) =>
+    isActive ? "nav-item active" : "nav-item"
+  }
+>
+  <ChartNoAxesCombined size={20} />
+  Analytics
+</NavLink>
         </nav>
 
         <div className="sidebar-bottom">
@@ -375,6 +391,11 @@ const exportTransactions = () => {
       <main className="main-content">
 {location.pathname === "/analytics" ? (
   <Analytics
+    transactions={transactions}
+    formatMoney={formatMoney}
+  />
+) : location.pathname === "/wallet" ? (
+  <WalletPage
     transactions={transactions}
     formatMoney={formatMoney}
   />
@@ -619,7 +640,7 @@ const exportTransactions = () => {
   )}
 </section>
         {/* TRANSACTIONS */}
-        <section className="transactions-section">
+      <section className="transactions-section" id="transactions">
 
           <div className="section-heading">
             <div>
