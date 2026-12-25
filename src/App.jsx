@@ -1,5 +1,7 @@
 
 import { useEffect, useState } from "react";
+import { NavLink, useLocation } from "react-router-dom";
+import Analytics from "./Analytics";
 import {
   PieChart,
   Pie,
@@ -30,8 +32,6 @@ import {
   Car,
   BriefcaseBusiness,
   Download,
-  Sun,
-  Moon
 } from "lucide-react";
 
 import "./App.css";
@@ -57,6 +57,7 @@ const categoryIcons = {
 };
 
 function App() {
+  const location = useLocation();
   // TRANSACTIONS + LOCAL STORAGE
   const [transactions, setTransactions] = useState(() => {
     try {
@@ -80,15 +81,7 @@ function App() {
   }, [transactions]);
 
   const [showModal, setShowModal] = useState(false);
-  const [darkMode, setDarkMode] = useState(
-  localStorage.getItem("spendly-theme") === "dark"
-);
-useEffect(() => {
-  localStorage.setItem(
-    "spendly-theme",
-    darkMode ? "dark" : "light"
-  );
-}, [darkMode]);
+
   const [editingTransactionId, setEditingTransactionId] = useState(null);
   const [deleteConfirmId, setDeleteConfirmId] = useState(null);
   const [filter, setFilter] = useState("all");
@@ -325,7 +318,7 @@ const exportTransactions = () => {
   };
 
   return (
-    <div className={`dashboard ${darkMode ? "dark-theme" : ""}`}>
+<div className="dashboard">
 
       {/* SIDEBAR */}
       <aside className="sidebar">
@@ -380,7 +373,13 @@ const exportTransactions = () => {
 
       {/* MAIN CONTENT */}
       <main className="main-content">
-
+{location.pathname === "/analytics" ? (
+  <Analytics
+    transactions={transactions}
+    formatMoney={formatMoney}
+  />
+) : (
+  <>
         <header className="topbar">
           <div>
             <p className="date-label">
@@ -411,14 +410,8 @@ const exportTransactions = () => {
             >
               <Bell size={19} />
             </button>
-<button
-  className="icon-button theme-toggle"
-  onClick={() => setDarkMode((previous) => !previous)}
-  aria-label="Toggle theme"
-  title={darkMode ? "Switch to light mode" : "Switch to dark mode"}
->
-  {darkMode ? <Sun size={19} /> : <Moon size={19} />}
-</button>
+
+
             <button
               className="add-button"
               onClick={() => setShowModal(true)}
@@ -732,10 +725,10 @@ const exportTransactions = () => {
             )}
 
           </div>
-        </section>
-
+                </section>
+        </>
+      )}
       </main>
-
       {/* ADD TRANSACTION MODAL */}
       {showModal && (
         <div
