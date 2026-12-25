@@ -4,7 +4,7 @@ import { NavLink, useLocation } from "react-router-dom";
 import Analytics from "./Analytics";
 import WalletPage from "./Wallet";
 import SettingsPage from "./Settings";
-
+import Transactions from "./Transactions";
 import {
   PieChart,
   Pie,
@@ -346,10 +346,15 @@ const exportTransactions = () => {
   Dashboard
 </NavLink>
 
-          <a className="nav-item" href="#transactions">
+         <NavLink
+  to="/transactions"
+  className={({ isActive }) =>
+    isActive ? "nav-item active" : "nav-item"
+  }
+>
   <ArrowLeftRight size={20} />
   Transactions
-</a>
+</NavLink>
 
        <NavLink
   to="/wallet"
@@ -407,6 +412,25 @@ const exportTransactions = () => {
   />
 ) : location.pathname === "/settings" ? (
   <SettingsPage />
+) : location.pathname === "/transactions" ? (
+  <Transactions
+    transactions={transactions}
+    formatMoney={formatMoney}
+    onAdd={() => {
+      setEditingTransactionId(null);
+      setFormData({
+        title: "",
+        amount: "",
+        type: "expense",
+        category: "Food & Drinks",
+        date: new Date().toLocaleDateString("en-CA"),
+      });
+      setShowModal(true);
+    }}
+    onEdit={editTransaction}
+    onDelete={(id) => setDeleteConfirmId(id)}
+    onExport={exportTransactions}
+  />
 ) : (
   <>
         <header className="topbar">
