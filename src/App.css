@@ -1137,3 +1137,16 @@
     min-width: 0;
   }
 }
+.nav-link {
+  text-decoration: none !important;
+}
+
+.nav-link:focus:not(:focus-visible) {
+  outline: none;
+  box-shadow: none;
+}
+
+.nav-link:focus-visible {
+  outline: 2px solid #f5eda8;
+  outline-offset: 2px;
+}
