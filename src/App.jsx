@@ -8,6 +8,7 @@ import Notifications from "./Notifications";
 import Recurring from "./Recurring";
 import Goals from "./Goals";
 import Bills from "./Bills";
+import CategoryBudgets from "./CategoryBudgets";
 import { Repeat } from "lucide-react";
 import {
   PieChart,
@@ -42,6 +43,7 @@ import {
   BriefcaseBusiness,
   Download,
   Receipt,
+  PiggyBank,
 } from "lucide-react";
 
 import "./App.css";
@@ -398,7 +400,15 @@ const exportTransactions = () => {
   <ArrowLeftRight size={20} />
   Transactions
 </NavLink>
-
+<NavLink
+  to="/category-budgets"
+  className={({ isActive }) =>
+    isActive ? "nav-item active" : "nav-item"
+  }
+>
+  <PiggyBank size={20} />
+  <span>Category Budgets</span>
+</NavLink>
        <NavLink
   to="/wallet"
   className={({ isActive }) =>
@@ -485,6 +495,8 @@ const exportTransactions = () => {
   <Goals />
   ) : location.pathname === "/bills" ? (
   <Bills />
+  ) : location.pathname === "/category-budgets" ? (
+  <CategoryBudgets />
   ) : location.pathname === "/recurring" ? (
   <Recurring
     onAddTransactions={(newTransactions) => {
