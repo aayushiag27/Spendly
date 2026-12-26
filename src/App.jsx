@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from "react";
 import { NavLink, useLocation } from "react-router-dom";
 import Analytics from "./Analytics";
@@ -8,6 +7,7 @@ import Transactions from "./Transactions";
 import Notifications from "./Notifications";
 import Recurring from "./Recurring";
 import Goals from "./Goals";
+import Bills from "./Bills";
 import { Repeat } from "lucide-react";
 import {
   PieChart,
@@ -41,6 +41,7 @@ import {
   Car,
   BriefcaseBusiness,
   Download,
+  Receipt,
 } from "lucide-react";
 
 import "./App.css";
@@ -416,6 +417,15 @@ const exportTransactions = () => {
   <Target size={20} />
   <span>Financial Goals</span>
 </NavLink>
+<NavLink
+  to="/bills"
+  className={({ isActive }) =>
+    isActive ? "nav-item active" : "nav-item"
+  }
+>
+  <Receipt size={20} />
+  <span>Bill Reminders</span>
+</NavLink>
           <NavLink
   to="/analytics"
   className={({ isActive }) =>
@@ -473,6 +483,8 @@ const exportTransactions = () => {
   <SettingsPage />
   ) : location.pathname === "/goals" ? (
   <Goals />
+  ) : location.pathname === "/bills" ? (
+  <Bills />
   ) : location.pathname === "/recurring" ? (
   <Recurring
     onAddTransactions={(newTransactions) => {
