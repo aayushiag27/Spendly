@@ -6,6 +6,8 @@ import WalletPage from "./Wallet";
 import SettingsPage from "./Settings";
 import Transactions from "./Transactions";
 import Notifications from "./Notifications";
+import Recurring from "./Recurring";
+import { Repeat } from "lucide-react";
 import {
   PieChart,
   Pie,
@@ -412,6 +414,15 @@ const exportTransactions = () => {
   <ChartNoAxesCombined size={20} />
   Analytics
 </NavLink>
+<NavLink
+  to="/recurring"
+  className={({ isActive }) =>
+    isActive ? "nav-item active" : "nav-item"
+  }
+>
+  <Repeat size={20} />
+  Recurring
+</NavLink>
         </nav>
 
         <div className="sidebar-bottom">
@@ -449,6 +460,15 @@ const exportTransactions = () => {
   />
 ) : location.pathname === "/settings" ? (
   <SettingsPage />
+  ) : location.pathname === "/recurring" ? (
+  <Recurring
+    onAddTransactions={(newTransactions) => {
+      setTransactions((previous) => [
+        ...newTransactions,
+        ...previous,
+      ]);
+    }}
+  />
 ) : location.pathname === "/transactions" ? (
   <Transactions
     transactions={transactions}
